@@ -13,6 +13,8 @@ import os
 # CHECK IF ALREADY INSTALLED:
 # & 'C:\Program Files\Python314\python.exe' -m pip show pandas streamlit plotly
 
+#PRESS Ctrl + C to stop the Streamlit server in the terminal after running the app.
+
 # ==========================================
 # 1. PAGE CONFIGURATION
 # ==========================================
