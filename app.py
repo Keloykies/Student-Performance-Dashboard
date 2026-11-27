@@ -7,6 +7,12 @@ import os
 # USE THIS COMMAND TO RUN THE APP: streamlit run app.py
 # & 'C:\Program Files\Python314\python.exe' -m streamlit run 'C:\Users\admin\OneDrive\Desktop\PYTHON\StudentPerformanceDashboard\app.py'
 
+# USE THIS COMMAND TO INSTALL REQUIRED LIBRARIES:
+# & 'C:\Program Files\Python314\python.exe' -m pip install pandas streamlit plotly
+
+# CHECK IF ALREADY INSTALLED:
+# & 'C:\Program Files\Python314\python.exe' -m pip show pandas streamlit plotly
+
 # ==========================================
 # 1. PAGE CONFIGURATION
 # ==========================================
