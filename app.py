@@ -458,6 +458,7 @@ st.caption(
 )
 
 
+
 # ==========================================
 # 13. SCORE DISTRIBUTION
 # ==========================================
@@ -475,7 +476,7 @@ distribution_chart = px.histogram(
     x=selected_subject,
     nbins=20,
     labels={
-        selected_subject: "Examination Score",
+        selected_subject: selected_subject.title(),
         "count": "Number of Students"
     },
     color_discrete_sequence=["#3A86A8"],
@@ -483,15 +484,22 @@ distribution_chart = px.histogram(
 )
 
 distribution_chart.update_layout(
-    xaxis_title="Examination Score",
+    title=f"{selected_subject.title()} Distribution",
+    xaxis_title=selected_subject.title(),
     yaxis_title="Number of Students",
-    bargap=0.08
+    xaxis=dict(
+        range=[0, 100],
+        dtick=10
+    ),
+    bargap=0.08,
+    margin=dict(t=50, b=40)
 )
 
 st.plotly_chart(
     distribution_chart,
     use_container_width=True
 )
+
 
 
 # ==========================================
