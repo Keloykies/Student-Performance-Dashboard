@@ -161,6 +161,11 @@ st.sidebar.markdown(
 
 st.sidebar.divider()
 
+# Reset function
+def reset_filters():
+    st.session_state.gender_filter = "All"
+    st.session_state.preparation_filter = "All"
+
 # Initialize filter values
 if "gender_filter" not in st.session_state:
     st.session_state.gender_filter = "All"
@@ -168,7 +173,7 @@ if "gender_filter" not in st.session_state:
 if "preparation_filter" not in st.session_state:
     st.session_state.preparation_filter = "All"
 
-# Get available filter options
+# Get available options
 gender_options = ["All"] + sorted(
     df["gender"].unique().tolist()
 )
@@ -191,20 +196,19 @@ selected_preparation = st.sidebar.selectbox(
     key="preparation_filter"
 )
 
-# Reset button
-if st.sidebar.button(
+# Reset button using callback
+st.sidebar.button(
     "Reset All Filters",
-    use_container_width=True
-):
-    st.session_state.gender_filter = "All"
-    st.session_state.preparation_filter = "All"
-    st.rerun()
+    use_container_width=True,
+    on_click=reset_filters
+)
 
 st.sidebar.divider()
 
 st.sidebar.caption(
     "Select All to view the complete dataset."
 )
+
 
 
 # ==========================================
