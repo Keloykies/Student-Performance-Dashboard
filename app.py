@@ -148,6 +148,7 @@ st.caption(
 )
 
 
+
 # ==========================================
 # 5. SIDEBAR FILTERS
 # ==========================================
@@ -160,25 +161,43 @@ st.sidebar.markdown(
 
 st.sidebar.divider()
 
+# Initialize filter values
+if "gender_filter" not in st.session_state:
+    st.session_state.gender_filter = "All"
+
+if "preparation_filter" not in st.session_state:
+    st.session_state.preparation_filter = "All"
+
+# Get available filter options
 gender_options = ["All"] + sorted(
     df["gender"].unique().tolist()
-)
-
-selected_gender = st.sidebar.selectbox(
-    "Gender",
-    gender_options
 )
 
 preparation_options = ["All"] + sorted(
     df["test preparation course"].unique().tolist()
 )
 
-selected_preparation = st.sidebar.selectbox(
-    "Test Preparation Course",
-    preparation_options
+# Gender filter
+selected_gender = st.sidebar.selectbox(
+    "Gender",
+    gender_options,
+    key="gender_filter"
 )
 
-if st.sidebar.button("Reset All Filters", use_container_width=True):
+# Test preparation filter
+selected_preparation = st.sidebar.selectbox(
+    "Test Preparation Course",
+    preparation_options,
+    key="preparation_filter"
+)
+
+# Reset button
+if st.sidebar.button(
+    "Reset All Filters",
+    use_container_width=True
+):
+    st.session_state.gender_filter = "All"
+    st.session_state.preparation_filter = "All"
     st.rerun()
 
 st.sidebar.divider()
