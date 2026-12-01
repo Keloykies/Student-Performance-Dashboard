@@ -458,7 +458,6 @@ st.caption(
 )
 
 
-
 # ==========================================
 # 13. SCORE DISTRIBUTION
 # ==========================================
@@ -474,30 +473,17 @@ selected_subject = st.selectbox(
 distribution_chart = px.histogram(
     filtered_df,
     x=selected_subject,
+    nbins=20,
     labels={
-        selected_subject: selected_subject.title(),
+        selected_subject: "Examination Score",
         "count": "Number of Students"
     },
     color_discrete_sequence=["#3A86A8"],
     template=chart_template
 )
 
-# Explicitly define histogram bins
-distribution_chart.update_traces(
-    xbins=dict(
-        start=0,
-        end=100,
-        size=5
-    )
-)
-
 distribution_chart.update_layout(
-    title=f"{selected_subject.title()} Distribution",
-    xaxis=dict(
-        title=selected_subject.title(),
-        range=[0, 100],
-        dtick=10
-    ),
+    xaxis_title="Examination Score",
     yaxis_title="Number of Students",
     bargap=0.08
 )
