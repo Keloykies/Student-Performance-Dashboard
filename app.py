@@ -458,6 +458,7 @@ st.caption(
 )
 
 
+
 # ==========================================
 # 13. SCORE DISTRIBUTION
 # ==========================================
@@ -470,20 +471,61 @@ selected_subject = st.selectbox(
     format_func=lambda x: x.title()
 )
 
+# Convert selected scores to numeric
+score_data = pd.to_numeric(
+    filtered_df[selected_subject],
+    errors="coerce"
+).dropna()
+
+# Check for scores outside the valid range
+invalid_scores = score_data[
+    (score_data < 0) | (score_data > 100)
+]
+
+if not invalid_scores.empty:
+    st.warning(
+        f"{len(invalid_scores)} score(s) are outside the "
+        "expected range of 0–100."
+    )
+
+    st.write("Maximum actual score:", score_data.max())
+    st.write("Minimum actual score:", score_data.min())
+
+# Keep only valid scores for the histogram
+valid_scores = score_data[
+    (score_data >= 0) & (score_data <= 100)
+]
+
+# Create histogram
 distribution_chart = px.histogram(
-    filtered_df,
-    x=selected_subject,
+    x=valid_scores,
     nbins=20,
     labels={
-        selected_subject: "Examination Score",
+        "x": selected_subject.title(),
         "count": "Number of Students"
     },
     color_discrete_sequence=["#3A86A8"],
     template=chart_template
 )
 
+# Control histogram bins
+distribution_chart.update_traces(
+    xbins=dict(
+        start=0,
+        end=100,
+        size=5
+    )
+)
+
+# Control chart appearance
 distribution_chart.update_layout(
-    xaxis_title="Examination Score",
+    title=f"{selected_subject.title()} Distribution",
+    xaxis=dict(
+        title=selected_subject.title(),
+        range=[0, 100],
+        dtick=10,
+        autorange=False
+    ),
     yaxis_title="Number of Students",
     bargap=0.08
 )
@@ -492,6 +534,12 @@ st.plotly_chart(
     distribution_chart,
     use_container_width=True
 )
+
+st.caption(
+    f"Showing {len(valid_scores):,} valid student scores "
+    "within the range of 0–100."
+)
+
 
 
 # ==========================================
