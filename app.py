@@ -474,7 +474,6 @@ selected_subject = st.selectbox(
 distribution_chart = px.histogram(
     filtered_df,
     x=selected_subject,
-    nbins=20,
     labels={
         selected_subject: selected_subject.title(),
         "count": "Number of Students"
@@ -483,23 +482,30 @@ distribution_chart = px.histogram(
     template=chart_template
 )
 
+# Explicitly define histogram bins
+distribution_chart.update_traces(
+    xbins=dict(
+        start=0,
+        end=100,
+        size=5
+    )
+)
+
 distribution_chart.update_layout(
     title=f"{selected_subject.title()} Distribution",
-    xaxis_title=selected_subject.title(),
-    yaxis_title="Number of Students",
     xaxis=dict(
+        title=selected_subject.title(),
         range=[0, 100],
         dtick=10
     ),
-    bargap=0.08,
-    margin=dict(t=50, b=40)
+    yaxis_title="Number of Students",
+    bargap=0.08
 )
 
 st.plotly_chart(
     distribution_chart,
     use_container_width=True
 )
-
 
 
 # ==========================================
