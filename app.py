@@ -459,6 +459,7 @@ st.caption(
 
 
 
+
 # ==========================================
 # 13. SCORE DISTRIBUTION
 # ==========================================
@@ -471,63 +472,95 @@ selected_subject = st.selectbox(
     format_func=lambda x: x.title()
 )
 
-# Convert selected scores to numeric
+# Convert scores to numeric values
 score_data = pd.to_numeric(
     filtered_df[selected_subject],
     errors="coerce"
 ).dropna()
 
-# Check for scores outside the valid range
+# Identify invalid scores
 invalid_scores = score_data[
     (score_data < 0) | (score_data > 100)
 ]
 
 if not invalid_scores.empty:
     st.warning(
-        f"{len(invalid_scores)} score(s) are outside the "
-        "expected range of 0–100."
+        f"{len(invalid_scores)} score(s) are outside "
+        "the valid range of 0–100."
     )
 
-    st.write("Maximum actual score:", score_data.max())
-    st.write("Minimum actual score:", score_data.min())
-
-# Keep only valid scores for the histogram
+# Keep only valid scores
 valid_scores = score_data[
     (score_data >= 0) & (score_data <= 100)
 ]
 
-# Create histogram
-distribution_chart = px.histogram(
-    x=valid_scores,
-    nbins=20,
-    labels={
-        "x": selected_subject.title(),
-        "count": "Number of Students"
-    },
-    color_discrete_sequence=["#3A86A8"],
-    template=chart_template
+# Define fixed score intervals
+bins = list(range(0, 101, 10))
+
+labels = [
+    "0–10",
+    "11–20",
+    "21–30",
+    "31–40",
+    "41–50",
+    "51–60",
+    "61–70",
+    "71–80",
+    "81–90",
+    "91–100"
+]
+
+# Group scores into intervals
+score_intervals = pd.cut(
+    valid_scores,
+    bins=bins,
+    labels=labels,
+    include_lowest=True,
+    right=True
 )
 
-# Control histogram bins
-distribution_chart.update_traces(
-    xbins=dict(
-        start=0,
-        end=100,
-        size=5
-    )
+# Count students in each interval
+distribution_data = (
+    score_intervals
+    .value_counts(sort=False)
+    .reset_index()
 )
 
-# Control chart appearance
-distribution_chart.update_layout(
+distribution_data.columns = [
+    "Score Range",
+    "Number of Students"
+]
+
+# Create distribution chart
+distribution_chart = px.bar(
+    distribution_data,
+    x="Score Range",
+    y="Number of Students",
     title=f"{selected_subject.title()} Distribution",
-    xaxis=dict(
-        title=selected_subject.title(),
-        range=[0, 100],
-        dtick=10,
-        autorange=False
-    ),
+    color_discrete_sequence=["#3A86A8"],
+    template=chart_template,
+    text="Number of Students"
+)
+
+# Customize chart appearance
+distribution_chart.update_traces(
+    textposition="outside",
+    cliponaxis=False
+)
+
+distribution_chart.update_layout(
+    xaxis_title=selected_subject.title(),
     yaxis_title="Number of Students",
-    bargap=0.08
+    xaxis=dict(
+        categoryorder="array",
+        categoryarray=labels,
+        tickmode="array",
+        tickvals=labels,
+        ticktext=labels
+    ),
+    bargap=0.12,
+    showlegend=False,
+    margin=dict(t=50, b=40)
 )
 
 st.plotly_chart(
@@ -537,9 +570,8 @@ st.plotly_chart(
 
 st.caption(
     f"Showing {len(valid_scores):,} valid student scores "
-    "within the range of 0–100."
+    "grouped into intervals from 0–100."
 )
-
 
 
 # ==========================================
